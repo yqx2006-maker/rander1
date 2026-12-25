@@ -79,3 +79,17 @@ dialog{border:1px solid #e3dcc7;border-radius:20px;background:#fffdf8;color:var(
 .blender-badge{position:absolute;z-index:1;top:8px;left:8px;background:#151d2be8;color:#ffe29a;border-radius:999px;padding:2px 8px;font-size:.72rem;font-weight:800}
 .lab-deep{margin:8px 0 0;font-size:.9rem}.lab-deep a{color:#33587a;text-decoration:underline}
 .stack-note{margin:12px 0 0;color:var(--muted);font-size:.82rem}
+.learn-paths{padding:28px 0 8px}.learn-paths h2{font-size:clamp(25px,3vw,36px)}
+.path-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.path-card{border:1px solid var(--line);background:#fffdf8;border-radius:14px;padding:14px 16px}
+.path-card h3{margin:0 0 6px;font-size:1.15rem}.path-card p{margin:0 0 10px;color:var(--muted);font-size:.92rem}
+.path-card ol{margin:0;padding-left:1.2em}.path-card a{color:#33587a;text-decoration:underline}
+.term-notes{margin:16px 0;display:grid;gap:10px}
+.term-notes section{border:1px solid #e3dcc7;border-radius:12px;padding:12px 14px;background:#fffdf8}
+.term-notes h3{margin:0 0 6px;font-size:1rem}.term-notes p{margin:0}
+.term-notes pre{margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#151d2b;color:#f4efe4;overflow:auto;font-size:.82rem}
+.related-list{display:flex;flex-wrap:wrap;gap:8px}
+.related-list a{border:1px solid #beb6a3;border-radius:999px;padding:4px 10px;font-size:.875rem;color:#33587a}
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.compare-grid div{background:#f4f0e5;border-radius:10px;padding:10px}
+@media(max-width:720px){.path-list,.compare-grid{grid-template-columns:1fr}}
