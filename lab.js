@@ -1,17 +1,12 @@
 const $=id=>document.getElementById(id);
+const cr=$('compareRange');cr.oninput=()=>{const v=cr.value;$('compareB').style.clipPath='inset(0 '+(100-v)+'% 0 0)';$('compareDivider').style.left=v+'%';$('compareValue').textContent=v+'%';};cr.oninput();
 const fields=['pbr','ibl','shadow','detail','tone','grass'];
-const deepOpt=new URLSearchParams(location.search).get('opt');
-if(deepOpt&&($(deepOpt)||deepOpt==='scale')){
- const target=deepOpt==='scale'?$('scale').closest('label')||$('scale'):$(deepOpt)?.closest('label');
- target?.classList.add('opt-focus');
-}
 let started=false, update=()=>{}, reset=()=>{};
 function preset(on){fields.forEach(k=>$(k).checked=on);$('baseline').setAttribute('aria-pressed',String(!on));$('cinema').setAttribute('aria-pressed',String(on));update();}
 $('baseline').onclick=()=>preset(false);$('cinema').onclick=()=>preset(true);$('resetCamera').onclick=()=>reset();
 fields.forEach(k=>$(k).onchange=()=>{$('baseline').setAttribute('aria-pressed','false');$('cinema').setAttribute('aria-pressed','false');update();});$('scale').onchange=()=>update();
- $('startLab').onclick=async()=>{
+$('startLab').onclick=async()=>{
  if(started)return;started=true;$('startLab').disabled=true;$('startLab').textContent='加载中…';
- if(deepOpt&&fields.includes(deepOpt)){$('cinema').setAttribute('aria-pressed','false');}
  try{
  const T=await import('./vendor/three.module.js');
  const {OrbitControls}=await import('./vendor/OrbitControls.js');
@@ -75,9 +70,9 @@ fields.forEach(k=>$(k).onchange=()=>{$('baseline').setAttribute('aria-pressed','
  for(const [o,m] of registry){o.material=p?m.a:m.b;m.a.bumpMap=details?bumps:null;m.a.needsUpdate=true;m.b.needsUpdate=true;}grass.visible=$('grass').checked;resize();};update();
  $('placeholder').hidden=true;$('liveBadge').hidden=false;
  let prior=performance.now(),frames=0,elapsed=0,intervals=[];
- let labVisible=true;const vis=new IntersectionObserver(entries=>{labVisible=entries.some(e=>e.isIntersecting)},{threshold:0.05});vis.observe(canvas);
- renderer.setAnimationLoop(now=>{if(document.hidden||!labVisible){prior=now;frames=0;elapsed=0;intervals=[];return;}resize();controls.update();renderer.render(scene,camera);const dt=now-prior;prior=now;if(dt>0&&dt<1000){frames++;elapsed+=dt;intervals.push(dt);}if(elapsed>=800){$('fps').textContent=(frames*1000/elapsed).toFixed(0);$('ms').textContent=(elapsed/frames).toFixed(1);$('draws').textContent=renderer.info.render.calls.toLocaleString();$('tris').textContent=renderer.info.render.triangles.toLocaleString();const sorted=intervals.slice().sort((a,b)=>a-b);$('statsNote').textContent='实际帧间隔 P95 '+sorted[Math.floor((sorted.length-1)*.95)].toFixed(1)+' ms · '+canvas.width+' × '+canvas.height+' 渲染像素。帧间隔不是纯 GPU 时间。';frames=0;elapsed=0;intervals=[];}});
+ renderer.setAnimationLoop(now=>{if(document.hidden){prior=now;frames=0;elapsed=0;intervals=[];return;}resize();controls.update();renderer.render(scene,camera);const dt=now-prior;prior=now;if(dt>0&&dt<1000){frames++;elapsed+=dt;intervals.push(dt);}if(elapsed>=800){$('fps').textContent=(frames*1000/elapsed).toFixed(0);$('ms').textContent=(elapsed/frames).toFixed(1);$('draws').textContent=renderer.info.render.calls.toLocaleString();$('tris').textContent=renderer.info.render.triangles.toLocaleString();const sorted=intervals.slice().sort((a,b)=>a-b);$('statsNote').textContent='实际帧间隔 P95 '+sorted[Math.floor((sorted.length-1)*.95)].toFixed(1)+' ms · '+canvas.width+' × '+canvas.height+' 渲染像素。帧间隔不是纯 GPU 时间。';frames=0;elapsed=0;intervals=[];}});
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();renderer.setAnimationLoop(null);$('liveBadge').textContent='GPU 上下文丢失，请刷新重试';});
  }catch(e){console.warn('WebGL lab unavailable:',e);$('labError').textContent='当前浏览器无法启动 WebGL 实验。仍可阅读下方技术路线及 101 张图卡。';$('startLab').disabled=false;$('startLab').textContent='重试';$('sceneCanvas').hidden=true;started=false;}
 };
-if(deepOpt||location.hash==='#experiment'){$('experiment').scrollIntoView();$('startLab').click();}
+
+const deepOpt=new URLSearchParams(location.search).get('opt');if(deepOpt){const el=document.getElementById(deepOpt);(el?.closest('label')||el)?.classList.add('opt-focus');if(location.hash==='#experiment'||deepOpt)document.getElementById('experiment')?.scrollIntoView();}

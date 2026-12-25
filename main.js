@@ -5,69 +5,55 @@ const texts=x=>[x.name,x.en,x.cat,x.clue,x.scene,x.meaning].join(' ');
 const escapeHTML=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const panels=(c,expanded=false)=>art[c.id-1].slice(1).map((s,i)=>{const l=labels[c.id-1][i]; const svg=atlasSVG(s,l);return expanded?'<figure>'+svg+'<figcaption>'+escapeHTML(l)+'</figcaption></figure>':svg;}).join('');
 const examples=window.EXAMPLES||{};
-const BLOCKED_KEYS=new Set(["alpine-ref","cabin-bare","cabin-snow","city-ref","foliage-back","foliage-front","full013-a","full013-b","full027-a","full027-b","full059-a","full059-b","full061-a","full061-b","full087-a","full087-b","full088-a","full088-b","full089-a","full089-b","full092-a","full092-b","gi0","gi1","gi4","glass-neutral","glass-rough","glass-water","path2","path32","shadow-gap","shadow-hard","shadow-soft","stone-ref","studio","studio-coat","studio-ref","studio-rough","studio-warm"]);
-const photoPath=key=>'examples/'+key+'.webp';
-const photoRecord=key=>[photoPath(key),560,350,'展示图'];
+const photoPath=key=>window.EXAMPLEFILES?.[key]||'examples/'+key+'.webp';
+const originals=window.ATLAS_ORIGINALS||{};
+const photoRecord=key=>originals[key]||[photoPath(key),560,350,'现存版本'];
+function previewPath(key){
+ const rec=photoRecord(key);
+ return rec[0].startsWith('original/') ? 'preview/'+key+'.webp' : rec[0];
+}
 function metaImage(key){const [,w,h,kind]=photoRecord(key);return w+' × '+h+' · '+kind;}
-function usableExample(x){return x && !BLOCKED_KEYS.has(x[0]) && !BLOCKED_KEYS.has(x[1]);}
-function hasDemo(id){return !!window.Atlas3D?.hasDemo(id);}
+function isBlender(c){return examples[c.id]?.[4]==='Blender 实渲';}
+const LAB_LINKS={
+ 1:{href:'lab.html?opt=pbr#experiment',label:'在实验室开关物理材质'},
+ 3:{href:'lab.html?opt=tone#experiment',label:'在实验室对比色调映射'},
+ 4:{href:'lab.html#experiment',label:'打开实时光照实验'},
+ 8:{href:'lab.html?opt=ibl#experiment',label:'在实验室开关环境反射'},
+ 15:{href:'lab.html?opt=shadow#experiment',label:'在实验室开关实时阴影'},
+ 18:{href:'lab.html?opt=shadow#experiment',label:'在实验室观察软影'},
+ 25:{href:'lab.html?opt=pbr#experiment',label:'在实验室查看物理材质高光'},
+ 33:{href:'lab.html?opt=pbr#experiment',label:'在实验室对比材质参数'},
+ 34:{href:'lab.html?opt=detail#experiment',label:'在实验室开关表面起伏'},
+ 63:{href:'lab.html?opt=tone#experiment',label:'在实验室开关电影色调映射'},
+ 91:{href:'lab.html#pipeline',label:'查看画质优化路线'},
+ 95:{href:'lab.html?opt=grass#experiment',label:'在实验室开关实例化植被'}
+};
 
 const imagePair=(x,lazy=false)=>[0,1].map(i=>'<img '+(lazy?'loading="lazy" ':'')+'decoding="async" width="560" height="350" alt="'+escapeHTML(x[i+2])+'" src="'+photoPath(x[i])+'">').join('');
 const recipes=window.WEB_RECIPES||[];
 let saved=new Set();try{saved=new Set(JSON.parse(localStorage.getItem('atlas-saved-v2')||'[]'))}catch{}
-let webLevel='',savedOnly=false,demoOnly=false;
+let webLevel='',savedOnly=false;
 const levels=id=>recipes[id-1]?.[0]||'';
-let category='全部',visible=cards.slice(),active=null,dialogFromStack=false,focusBefore=null;
+let category='全部',visible=cards.slice(),active=null,dialogFromStack=false,focusBefore=null,sceneOnly=false;
 let ignorePop=false, openedByPush=false, closingFromHistory=false;
 
-function cardVisual(c){
- const demo=hasDemo(c.id);
- const x=examples[c.id];
- const photos=!demo && usableExample(x);
- const badge=demo?'<span class="live-badge">实时 3D</span>':'';
- return '<span class="art-mini '+(photos?'photomini':'')+'">'+badge+(photos?imagePair(x,true):panels(c))+'</span>';
-}
 function renderExample(c){
- const target=$('#detailExample'),x=examples[c.id];
- const show=usableExample(x) && !hasDemo(c.id);
- target.hidden=!show;
- if(!show){target.innerHTML='';return;}
+ const target=$('#detailExample'),x=examples[c.id];target.hidden=!x;
+ if(!x){target.innerHTML='';return;}
  target.innerHTML='<div class="scene-kicker"><strong>同场景对照</strong><span>'+escapeHTML(x[4])+'</span></div><div class="scene-pair">'+[0,1].map(i=>{
  const key=x[i],name=x[i+2],best=photoRecord(key);
- return '<figure><button class="open-image" type="button" aria-label="查看'+(i?' B 图':' A 图')+'原尺寸：'+escapeHTML(name)+'" data-open-image="'+i+'"><img width="'+best[1]+'" height="'+best[2]+'" alt="'+escapeHTML(name)+'" src="'+best[0]+'" loading="lazy"><span>看大图</span></button><figcaption><b>'+(i?'B':'A')+'</b> '+escapeHTML(name)+'<small>'+escapeHTML(metaImage(key))+'</small></figcaption></figure>';
+ return '<figure><button class="open-image" type="button" aria-label="查看'+(i?' B 图':' A 图')+'原尺寸：'+escapeHTML(name)+'" data-open-image="'+i+'"><img width="'+best[1]+'" height="'+best[2]+'" alt="'+escapeHTML(name)+'" src="'+previewPath(key)+'" loading="lazy"><span>看大图</span></button><figcaption><b>'+(i?'B':'A')+'</b> '+escapeHTML(name)+'<small>'+escapeHTML(metaImage(key))+'</small></figcaption></figure>';
  }).join('')+'</div><p>'+escapeHTML(x[5])+'</p>';
  for(const b of target.querySelectorAll('[data-open-image]'))b.onclick=()=>openViewer(c,Number(b.dataset.openImage));
-}
-async function renderDemo(c, enhanced=true){
- const stage=$('#detailDemo'), canvas=$('#demoCanvas'), fallback=$('#demoFallback');
- if(!hasDemo(c.id)){
-  stage.hidden=true;
-  window.Atlas3D?.dispose();
-  if(!stackMode) startHero();
-  return;
- }
- stage.hidden=false;
- $('#demoTitle').textContent=window.Atlas3D.DEMO_TERMS[c.id].title;
- $('#demoA').setAttribute('aria-pressed', String(!enhanced));
- $('#demoB').setAttribute('aria-pressed', String(enhanced));
- fallback.hidden=true;
- canvas.hidden=false;
- try{
-  window.Atlas3D.dispose();
-  await window.Atlas3D.mountDemo(canvas, c.id, enhanced);
- }catch(err){
-  canvas.hidden=true;
-  fallback.hidden=false;
- }
 }
 const stackMode=new URLSearchParams(location.search).get('view')==='stack';
 $('#home').hidden=stackMode;$('#stackPage').hidden=!stackMode;
 if(stackMode){$('.nav-stack').setAttribute('aria-current','page');$('nav a[href="#atlas"]').href='./#atlas';}
 function filter(){
  const tokens=$('#search').value.trim().toLowerCase().split(/\s+/).filter(Boolean).map(squash);
- visible=cards.filter(c=>(!demoOnly||hasDemo(c.id))&&(category==='全部'||c.cat===category)&&(!webLevel||levels(c.id)===webLevel)&&(!savedOnly||saved.has(c.id))&&tokens.every(t=>squash(texts(c)+' '+(recipes[c.id-1]||[]).join(' ')).includes(t)));
- $('#count').textContent=visible.length+' 个画面 · '+visible.filter(x=>hasDemo(x.id)).length+' 个可实时演示';$('#empty').hidden=visible.length!==0;
- $('#grid').innerHTML=visible.map(c=>'<button type="button" class="card" data-id="'+c.id+'">'+cardVisual(c)+'<span class="card-copy"><span class="tag">'+escapeHTML(c.cat)+' · '+escapeHTML(levels(c.id))+(saved.has(c.id)?' · 已收藏':'')+'</span><strong>'+escapeHTML(c.name)+'</strong><span class="en">'+escapeHTML(c.en)+'</span><span class="hint">'+escapeHTML(c.scene)+'</span></span></button>').join('');
+ visible=cards.filter(c=>(!sceneOnly||isBlender(c))&&(category==='全部'||c.cat===category)&&(!webLevel||levels(c.id)===webLevel)&&(!savedOnly||saved.has(c.id))&&tokens.every(t=>squash(texts(c)+' '+(recipes[c.id-1]||[]).join(' ')).includes(t)));
+ $('#count').textContent=visible.length+' 个画面 · '+visible.filter(x=>examples[x.id]).length+' 个有实例对照';$('#empty').hidden=visible.length!==0;
+ $('#grid').innerHTML=visible.map(c=>'<button type="button" class="card" data-id="'+c.id+'"><span class="art-mini '+(examples[c.id]?'photomini':'')+'">'+(isBlender(c)?'<span class="blender-badge">Blender 实渲</span>':'')+(examples[c.id]?imagePair(examples[c.id],true):panels(c))+'</span><span class="card-copy"><span class="tag">'+escapeHTML(c.cat)+' · '+escapeHTML(levels(c.id))+(saved.has(c.id)?' · 已收藏':'')+'</span><strong>'+escapeHTML(c.name)+'</strong><span class="en">'+escapeHTML(c.en)+'</span><span class="hint">'+escapeHTML(c.scene)+'</span></span></button>').join('');
  for(const btn of $('#filters').querySelectorAll('button')) btn.setAttribute('aria-pressed',String(btn.dataset.cat===category));
 }
 function termUrl(id){
@@ -79,20 +65,16 @@ function termUrl(id){
 }
 function writeTerm(id, push){
  const next=termUrl(id);
- const state={term:id||null, atlas:true};
- if(push) history.pushState(state, '', next);
- else history.replaceState(state, '', next);
+ if(push) history.pushState({term:id||null}, '', next);
+ else history.replaceState({term:id||null}, '', next);
 }
 function fill(c){
- active=c;renderExample(c);$('#detailMeta').textContent=c.cat+(hasDemo(c.id)?' / 实时演示':' / 图解示意');$('#detailName').textContent=c.name;$('#detailEn').textContent=c.en;$('#detailScene').textContent=c.scene;$('#detailArt').innerHTML=panels(c,true);$('#detailClue').textContent='原帖里的画面：'+c.clue;$('#detailMeaning').textContent=c.meaning;
- const r=recipes[c.id-1];$('#webRecipe').innerHTML=r?'<div class="recipe-top"><strong>在网页游戏中实现</strong><span>'+escapeHTML(r[0])+'</span></div><p>'+escapeHTML(r[1])+'</p><p class="check-tip"><b>验收：</b>'+escapeHTML(r[2])+'</p><small>成本为相对工程难度建议，非实测帧率。</small>':'';
- const link=window.Atlas3D?.labLink(c.id);
- const deep=$('#labDeep');
- if(link){deep.hidden=false;deep.innerHTML='<a href="'+link.href+'">'+escapeHTML(link.label)+'</a>';}
- else deep.hidden=true;
+ active=c;renderExample(c);$('#detailMeta').textContent=c.cat+' / 图解示意';$('#detailName').textContent=c.name;$('#detailEn').textContent=c.en;$('#detailScene').textContent=c.scene;$('#detailArt').innerHTML=panels(c,true);$('#detailClue').textContent='原帖里的画面：'+c.clue;$('#detailMeaning').textContent=c.meaning;
+ const r=recipes[c.id-1];$('#webRecipe').innerHTML=r?'<div class="recipe-top"><strong>在网页游戏中实现</strong><span>'+escapeHTML(r[0])+'</span></div><p>'+escapeHTML(r[1])+'</p><p class="check-tip"><b>验收：</b>'+escapeHTML(r[2])+'</p><small>成本为相对工程难度建议，非实测帧率。<a href="lab.html">实时实验与技术路线</a></small>':'';
+ const link=LAB_LINKS[c.id]||{href:'lab.html#experiment',label:'打开网页画质实验室'};
+ const deep=$('#labDeep');deep.hidden=false;deep.innerHTML='<a href="'+link.href+'">'+escapeHTML(link.label)+'</a>';
  $('#saveCard').setAttribute('aria-pressed',String(saved.has(c.id)));$('#saveCard').textContent=saved.has(c.id)?'取消收藏':'收藏术语';$('#copyState').textContent='';
  $('#detail').scrollTop=0;
- renderDemo(c,true);
 }
 function openCard(c,fromStack=false,random=false,fromHistory=false){
  if(!c)return;
@@ -115,9 +97,6 @@ $('#detail').addEventListener('click',e=>{if(e.target===$('#detail'))closeCard()
 $('#detail').addEventListener('close',()=>{
  const shouldSync=!!active;
  active=null;
- window.Atlas3D?.dispose();
- heroStarted=false;
- if(!stackMode) startHero();
  if(shouldSync && !closingFromHistory && new URLSearchParams(location.search).get('term')){
   if(openedByPush){ignorePop=true; history.back();}
   else writeTerm(null,false);
@@ -127,21 +106,19 @@ $('#detail').addEventListener('close',()=>{
  focusBefore?.focus();
 });
 $('#detail').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1);}});
-$('#demoA').onclick=()=>{if(active)renderDemo(active,false);};
-$('#demoB').onclick=()=>{if(active)renderDemo(active,true);};
 window.addEventListener('popstate',()=>{
  if(ignorePop){ignorePop=false;return;}
  const id=Number(new URLSearchParams(location.search).get('term'));
- if(!stackMode && cards[id-1]) openCard(cards[id-1], false, true, true);
+ if(cards[id-1]) openCard(cards[id-1], stackMode, true, true);
  else if($('#detail').open) closeCard(true);
 });
 if(!stackMode){
  $('#filters').innerHTML=['全部',...cats].map(x=>'<button type="button" data-cat="'+escapeHTML(x)+'">'+escapeHTML(x)+'</button>').join('');
  $('#filters').onclick=e=>{const b=e.target.closest('[data-cat]');if(b){category=b.dataset.cat;filter();}};
+ $('#sceneOnly').onclick=e=>{sceneOnly=!sceneOnly;e.currentTarget.setAttribute('aria-pressed',String(sceneOnly));filter();};
  $('#search').addEventListener('input',filter);$('#grid').onclick=e=>{const b=e.target.closest('[data-id]');if(b)openCard(cards[+b.dataset.id-1]);};
  $('#webLevel').onchange=e=>{webLevel=e.target.value;filter();};
  $('#savedOnly').onclick=e=>{savedOnly=!savedOnly;e.currentTarget.setAttribute('aria-pressed',String(savedOnly));filter();};
- $('#demoOnly').onclick=e=>{demoOnly=!demoOnly;e.currentTarget.setAttribute('aria-pressed',String(demoOnly));filter();};
  $('#heroPick').onclick=()=>openCard(cards[Math.floor(Math.random()*cards.length)],false,true);filter();
 }
 $('#saveCard').onclick=()=>{if(!active)return;if(saved.has(active.id))saved.delete(active.id);else saved.add(active.id);try{localStorage.setItem('atlas-saved-v2',JSON.stringify([...saved]))}catch{}$('#saveCard').setAttribute('aria-pressed',String(saved.has(active.id)));$('#saveCard').textContent=saved.has(active.id)?'取消收藏':'收藏术语';if(!stackMode)filter();};
@@ -162,7 +139,7 @@ function renderStack(){
  $('#size1').setAttribute('aria-pressed',String(size===1));$('#size3').setAttribute('aria-pressed',String(size===3));
  $('#today').textContent=new Intl.DateTimeFormat('zh-CN',{month:'long',day:'numeric'}).format(new Date());
  $('#stackPosition').textContent=(pos+1)+' / '+daily.length;$('#prev').disabled=$('#next').disabled=daily.length===1;
- $('#stackArea').innerHTML='<div class="stack-layer '+(daily.length>1?'multiple':'')+'"><div class="stack-card"><div class="art-mini '+(usableExample(examples[c.id])&&!hasDemo(c.id)?'photomini':'')+'">'+(usableExample(examples[c.id])&&!hasDemo(c.id)?imagePair(examples[c.id]):panels(c))+'</div><div class="card-copy"><span class="tag">'+escapeHTML(c.cat)+'</span><strong>'+escapeHTML(shown?c.name:c.scene)+'</strong><p class="en">'+escapeHTML(shown?c.en:'你在游戏里见过这个效果吗？')+'</p><div class="stack-actions"><button id="reveal" type="button">'+(shown?'藏起术语':'揭晓术语')+'</button>'+(shown?'<button class="detail-link" id="expand" type="button">读完整图解</button>':'')+'</div></div></div></div>';
+ $('#stackArea').innerHTML='<div class="stack-layer '+(daily.length>1?'multiple':'')+'"><div class="stack-card"><div class="art-mini '+(examples[c.id]?'photomini':'')+'">'+(examples[c.id]?imagePair(examples[c.id]):panels(c))+'</div><div class="card-copy"><span class="tag">'+escapeHTML(c.cat)+'</span><strong>'+escapeHTML(shown?c.name:c.scene)+'</strong><p class="en">'+escapeHTML(shown?c.en:'你在游戏里见过这个效果吗？')+'</p><div class="stack-actions"><button id="reveal" type="button">'+(shown?'藏起术语':'揭晓术语')+'</button>'+(shown?'<button class="detail-link" id="expand" type="button">读完整图解</button>':'')+'</div></div></div></div>';
  $('#reveal').onclick=()=>{if(shown)revealed.delete(c.id);else revealed.add(c.id);renderStack();$('#reveal').focus();};
  if(shown)$('#expand').onclick=()=>openCard(c,true);
 }
@@ -195,44 +172,21 @@ function setPanel(i){
  viewerIndex=i;const x=examples[viewerCard.id],key=x[i],r=photoRecord(key);
  $('#viewerTitle').textContent=viewerCard.name+' · '+(i?'B':'A')+' · '+x[i+2];
  $('#viewerMeta').textContent=metaImage(key);
- const img=$('#viewerImage');img.alt=x[i+2];img.src=r[0];img.width=r[1];img.height=r[2];
+ const img=$('#viewerImage');img.alt=x[i+2];
+ img.src = viewerMode==='fit' ? previewPath(key) : r[0];
+ img.width=r[1];img.height=r[2];
  const d=$('#viewerDownload');d.href=r[0];d.download='渲染图鉴-'+viewerCard.id+'-'+(i?'B':'A')+'.webp';
  $('#viewerA').setAttribute('aria-pressed',String(i===0));$('#viewerB').setAttribute('aria-pressed',String(i===1));
  setMode(viewerMode);
 }
 function openViewer(c,i){viewerCard=c;viewerMode='fit';viewerFocus=document.activeElement;setPanel(i);$('#imageViewer').showModal();$('#viewerClose').focus();}
 $('#viewerA').onclick=()=>setPanel(0);$('#viewerB').onclick=()=>setPanel(1);
-$('#viewerFit').onclick=()=>setMode('fit');$('#viewerNative').onclick=()=>setMode('1');$('#viewerZoom').onclick=()=>setMode('2');
+$('#viewerFit').onclick=()=>{setMode('fit'); if(viewerCard) setPanel(viewerIndex);};
+$('#viewerNative').onclick=()=>{setMode('1'); if(viewerCard) setPanel(viewerIndex);};
+$('#viewerZoom').onclick=()=>{setMode('2'); if(viewerCard) setPanel(viewerIndex);};
 $('#viewerClose').onclick=()=>$('#imageViewer').close();
 $('#imageViewer').addEventListener('close',()=>viewerFocus?.focus());
 $('#imageViewer').addEventListener('keydown',e=>{if(e.target===$('.viewer-stage'))return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();setPanel(e.key==='ArrowLeft'?0:1)}});
-
-let heroStarted=false;
-async function startHero(){
- if(stackMode || heroStarted || $('#detail').open) return;
- const canvas=$('#heroCanvas'), poster=$('#heroPoster'), live=$('#heroLive'), fallback=$('#heroFallback');
- if(!canvas || !window.Atlas3D) return;
- if(!window.Atlas3D.webglAvailable()){ fallback.hidden=false; return; }
- heroStarted=true;
- try{
-  await window.Atlas3D.mountHero(canvas);
-  poster.hidden=true;
-  live.hidden=false;
- }catch(err){
-  heroStarted=false;
-  canvas.hidden=true;
-  fallback.hidden=false;
- }
-}
-if(!stackMode){
- const hero=$('#heroVisual');
- const io=new IntersectionObserver(entries=>{
-  if($('#detail').open) return;
-  if(entries.some(e=>e.isIntersecting)){ if(heroStarted) window.Atlas3D?.resume(); else startHero(); }
-  else window.Atlas3D?.pause();
- },{threshold:0.15});
- if(hero) io.observe(hero);
-}
 
 const openId=Number(new URLSearchParams(location.search).get('term'));
 if(cards[openId-1]) openCard(cards[openId-1], stackMode, true, true);

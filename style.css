@@ -75,3 +75,7 @@ dialog{border:1px solid #e3dcc7;border-radius:20px;background:#fffdf8;color:var(
 .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 @media(max-width:720px){.web-feature{grid-template-columns:1fr;gap:12px}.feature-links{grid-template-columns:repeat(3,1fr)}.feature-links a{padding:10px}.result-line{align-items:start;flex-direction:column}}
 @media(max-width:590px){.bar{gap:7px}.bar nav{gap:8px;font-size:12px}.bar .mark{font-size:14px;gap:5px}.bar .logo{font-size:19px}.nav-stack{padding:5px 7px}.lab-nav{max-width:5.7em;white-space:normal;line-height:1.2}.feature-links{grid-template-columns:1fr}.feature-links a{flex-direction:row;align-items:center;justify-content:space-between}.hero-visual{height:238px}.p2,.p3{height:170px}.scene-pair{gap:5px}.recipe{padding:12px}.viewer-controls button,.viewer-controls a{min-height:42px}}
+
+.blender-badge{position:absolute;z-index:1;top:8px;left:8px;background:#151d2be8;color:#ffe29a;border-radius:999px;padding:2px 8px;font-size:.72rem;font-weight:800}
+.lab-deep{margin:8px 0 0;font-size:.9rem}.lab-deep a{color:#33587a;text-decoration:underline}
+.stack-note{margin:12px 0 0;color:var(--muted);font-size:.82rem}

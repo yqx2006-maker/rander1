@@ -25,37 +25,27 @@
 <script defer src="data.js"></script>
 <script defer src="art.js"></script>
 <script defer src="examples.js"></script>
+<script defer src="originals.js"></script>
 <script defer src="web-recipes.js"></script>
-<script defer src="atlas3d.js"></script>
 <script defer src="main.js"></script>
 </head>
 <body>
 <header class="top"><div class="wrap bar"><a class="mark" href="./" aria-label="画面有名字首页"><span class="logo">✷</span><span>画面有名字<span class="mast-sub"> / 图鉴</span></span></a><nav aria-label="主导航"><a class="lab-nav" href="lab.html">网页画质实验室</a><a href="#atlas">全部术语</a><a href="?view=stack" class="nav-stack">今日卡堆</a></nav></div></header>
 <main id="home">
-<section class="hero"><div class="wrap hero-inner"><div class="hero-copy"><p class="eyebrow"><span></span> 渲染图鉴 V2 / WEB GAME GRAPHICS</p><h1>画面有<span>名字。</span></h1><p class="lead">让网页游戏，也拥有值得停留的画面。</p><p class="quality-note">封面是浏览器里的实时三维场景，可拖动旋转。</p><p class="dek">从 101 个影视与游戏画面出发，理解技术、比较代价、在浏览器里复现。</p><div class="actions"><a href="lab.html" class="button button-accent">打开实时实验室</a><a href="#atlas" class="button button-ghost">翻开图鉴</a><button type="button" id="heroPick" class="button button-ghost">随机看一张</button></div></div>
-<div class="hero-visual" id="heroVisual" aria-label="可交互的实时三维遗迹场景">
-<div class="hero-stage">
-<img class="hero-poster" id="heroPoster" src="hero-poster.webp" alt="实时三维遗迹场景的静态预览" width="960" height="600">
-<canvas id="heroCanvas" hidden aria-label="网页实时遗迹三维模型"></canvas>
-<p class="hero-live" id="heroLive" hidden>实时 Three.js · 可拖动</p>
-<p class="hero-fallback" id="heroFallback" hidden>当前环境无法启动 WebGL，先看静态预览。图鉴与术语说明仍可阅读。</p>
-</div>
-</div></div></section>
+<section class="hero"><div class="wrap hero-inner"><div class="hero-copy"><p class="eyebrow"><span></span> 渲染图鉴 V2 / WEB GAME GRAPHICS</p><h1>画面有<span>名字。</span></h1><p class="lead">让网页游戏，也拥有值得停留的画面。</p><p class="quality-note">点图看原尺寸，可下载单张原图。</p><p class="dek">从 101 个影视与游戏画面出发，理解技术、比较代价、在浏览器里复现。</p><div class="actions"><a href="lab.html" class="button button-accent">打开实时实验室</a><a href="#atlas" class="button button-ghost">翻开图鉴</a><button type="button" id="heroPick" class="button button-ghost">随机看一张</button></div></div>
+<div class="hero-visual" aria-label="以 Blender 实渲红墙间接光场景为封面的渲染观测卡" role="img">
+<div class="orbit o1"></div><div class="orbit o2"></div><div class="orbit o3"></div><span class="cross c1">+</span><span class="cross c2">+</span><span class="cross c3">+</span>
+<div class="plate p3"><span></span></div><div class="plate p2"><span></span></div>
+<div class="plate p1"><div class="cover-top"><span>RENDER ATLAS</span><span>光 / LIGHT</span></div><img class="hero-photo" src="preview/gi4.webp" alt="红墙的间接反射染红白色地面，Blender 实际渲染" width="1120" height="700" fetchpriority="high"><div class="cover-bottom"><strong>红墙给地板染了色</strong><span>GLOBAL ILLUMINATION</span></div></div></div></div></section>
 <section class="web-feature wrap"><div><p class="eyebrow ink">面向网页游戏开发者</p><h2>从画面到实现</h2><p>先认出效果，再学会实现。每个术语现在都有网页端方案、实现成本和验收建议。</p></div><div class="feature-links"><a href="lab.html#engine"><b>Three.js 和 UE5</b><span>渲染能力与引擎边界</span></a><a href="lab.html#experiment"><b>实时参数实验</b><span>环境光、软影、材质、分辨率</span></a><a href="lab.html#pipeline"><b>画质优化路线</b><span>从资产到性能验收</span></a></div></section>
 <section id="atlas" class="index wrap"><header class="section-head"><div><p class="eyebrow ink"><span></span> 图鉴目录</p><h2>认出一个画面</h2></div><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜术语、英文或画面…" autocomplete="off"></label></header>
-<div class="filter-lead"><button type="button" id="demoOnly" aria-pressed="false">只看可实时演示</button><span>能在浏览器里当场对照的条目会标出「实时 3D」。</span></div>
-<div id="filters" class="filters" aria-label="术语分类"></div><div class="result-line"><div class="count" id="count" aria-live="polite"></div><div class="filter-extra"><label for="webLevel" class="sr-only">网页实现成本</label><select id="webLevel"><option value="">全部成本</option><option>基础</option><option>烘焙优先</option><option>进阶</option><option>高成本</option></select><button type="button" id="savedOnly" aria-pressed="false">只看收藏</button></div></div><div id="grid" class="cards"></div><p id="empty" hidden>没有找到。试试「光」「水面」或「TAA」。</p></section>
+<div id="filters" class="filters" aria-label="术语分类"></div>
+<div class="result-line"><div class="count" id="count" aria-live="polite"></div><div class="filter-extra"><label for="webLevel" class="sr-only">网页实现成本</label><select id="webLevel"><option value="">全部成本</option><option>基础</option><option>烘焙优先</option><option>进阶</option><option>高成本</option></select><button type="button" id="savedOnly" aria-pressed="false">只看收藏</button><button id="sceneOnly" type="button" aria-pressed="false">只看 Blender 实渲</button></div></div>
+<div id="grid" class="cards"></div><p id="empty" hidden>没有找到。试试「光」「水面」或「TAA」。</p></section>
 </main>
-<main id="stackPage" hidden><section class="widget wrap"><div class="widget-copy"><p class="eyebrow ink"><span></span> 每日卡片</p><h1>今日卡堆</h1><p>每天抽一点，先猜画面，再读术语。</p><div role="group" aria-label="每日卡片数量" class="seg"><button id="size1" type="button">每天 1 张</button><button id="size3" type="button">每天 3 张</button></div><div class="spec"><h2>怎么用这组卡片</h2><p>默认展示最上面一张，横滑或用下方按钮切换；点「揭晓术语」翻看答案。每个本地自然日生成一组，今天反复打开也不变。不需要登录就能保存本机的张数偏好。</p></div><a href="./#atlas" class="button button-dark">回全部图鉴</a><p class="stack-note">网页交互原型，便于每天抽看术语；可把本页加到主屏幕当作快捷入口。</p></div><div class="phone" aria-label="手机卡堆预览"><div class="phone-head"><span>✷ 卡堆</span><span id="today"></span></div><div id="stackArea"></div><div class="phone-controls"><button id="prev" type="button" aria-label="上一张">‹</button><span id="stackPosition" aria-live="polite"></span><button id="next" type="button" aria-label="下一张">›</button></div></div></section></main>
-<footer class="wrap foot"><span>✷ 画面有名字</span><span>原帖术语 · 实时三维实验、合成对照与原理示意</span></footer>
-<dialog id="detail"><div class="dialog-body"><div class="dialog-top"><span id="detailMeta" class="eyebrow ink"></span><button id="close" type="button" aria-label="关闭">×</button></div><h2 id="detailName"></h2><p class="en" id="detailEn"></p>
-<section class="demo-stage" id="detailDemo" hidden>
-<div class="scene-kicker"><strong>实时三维演示</strong><span id="demoTitle"></span></div>
-<div class="demo-viewport"><canvas id="demoCanvas" aria-label="术语实时三维演示"></canvas><p id="demoFallback" hidden>当前环境无法启动 WebGL，下面保留原理示意。</p></div>
-<div class="demo-controls"><button type="button" id="demoA" aria-pressed="false">对照 A</button><button type="button" id="demoB" aria-pressed="true">效果 B</button><span>拖动可旋转观察</span></div>
-</section>
-<section class="example-stage" id="detailExample" aria-label="同场景实例对比" hidden></section>
-<p class="scene-title" id="detailScene"></p><div id="detailArt" class="study"></div><p class="clue" id="detailClue"></p><p id="detailMeaning"></p><section id="webRecipe" class="recipe"></section>
+<main id="stackPage" hidden><section class="widget wrap"><div class="widget-copy"><p class="eyebrow ink"><span></span> 桌面组件 / ANDROID</p><h1>今日卡堆</h1><p>每天抽一点，先猜画面，再读术语。</p><div role="group" aria-label="每日卡片数量" class="seg"><button id="size1" type="button">每天 1 张</button><button id="size3" type="button">每天 3 张</button></div><div class="spec"><h2>手机组件交互原型</h2><p>默认展示最上面一张，横滑或用下方按钮切换；点「揭晓术语」翻看答案。每个本地自然日生成一组，今天反复打开也不变。不需要登录就能保存本机的张数偏好。</p></div><a href="./#atlas" class="button button-dark">回全部图鉴</a><p class="stack-note">这是可交互网页原型，不是可安装的 Android 桌面组件。浏览器支持时，可以把这个页面添加到主屏幕作为快捷入口。</p></div><div class="phone" aria-label="手机卡堆预览"><div class="phone-head"><span>✷ 卡堆</span><span id="today"></span></div><div id="stackArea"></div><div class="phone-controls"><button id="prev" type="button" aria-label="上一张">‹</button><span id="stackPosition" aria-live="polite"></span><button id="next" type="button" aria-label="下一张">›</button></div></div></section></main>
+<footer class="wrap foot"><span>✷ 画面有名字</span><span>原帖术语 · 自制渲染实验、合成对照与原理示意</span></footer>
+<dialog id="detail"><div class="dialog-body"><div class="dialog-top"><span id="detailMeta" class="eyebrow ink"></span><button id="close" type="button" aria-label="关闭">×</button></div><h2 id="detailName"></h2><p class="en" id="detailEn"></p><section class="example-stage" id="detailExample" aria-label="同场景实例对比" hidden></section><p class="scene-title" id="detailScene"></p><div id="detailArt" class="study"></div><p class="clue" id="detailClue"></p><p id="detailMeaning"></p><section id="webRecipe" class="recipe"></section>
 <div class="recipe-actions"><button id="saveCard" type="button" aria-pressed="false">收藏术语</button><button id="copyRecipe" type="button">复制网页实现建议</button><button id="copyLink" type="button">复制本词链接</button><span id="copyState" aria-live="polite"></span></div>
 <p class="lab-deep" id="labDeep" hidden></p>
 <div class="dialog-foot"><button type="button" id="backCard">上一词</button><button type="button" id="forwardCard">下一词</button></div></div></dialog>
