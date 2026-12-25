@@ -1,7 +1,7 @@
 'use strict';
 const $=sel=>document.querySelector(sel), cards=window.CARDS, cats=[...new Set(cards.map(x=>x.cat))], art=window.ART, labels=window.LABELS;
 const squash=s=>s.toLowerCase().replace(/[\s／/（）()－-]/g,'');
-const texts=x=>[x.name,x.en,x.cat,x.clue,x.scene,x.meaning].join(' ');
+const texts=x=>{const n=window.ATLAS_NOTES?.[x.id];return [x.name,x.en,x.cat,x.clue,x.scene,x.meaning,n?.one,n?.myth,n?.seen,n?.cost].join(' ');};
 const escapeHTML=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const panels=(c,expanded=false)=>art[c.id-1].slice(1).map((s,i)=>{const l=labels[c.id-1][i]; const svg=atlasSVG(s,l);return expanded?'<figure>'+svg+'<figcaption>'+escapeHTML(l)+'</figcaption></figure>':svg;}).join('');
 const examples=window.EXAMPLES||{};
@@ -73,11 +73,49 @@ function fill(c){
  const r=recipes[c.id-1];$('#webRecipe').innerHTML=r?'<div class="recipe-top"><strong>在网页游戏中实现</strong><span>'+escapeHTML(r[0])+'</span></div><p>'+escapeHTML(r[1])+'</p><p class="check-tip"><b>验收：</b>'+escapeHTML(r[2])+'</p><small>成本为相对工程难度建议，非实测帧率。<a href="lab.html">实时实验与技术路线</a></small>':'';
  const link=LAB_LINKS[c.id]||{href:'lab.html#experiment',label:'打开网页画质实验室'};
  const deep=$('#labDeep');deep.hidden=false;deep.innerHTML='<a href="'+link.href+'">'+escapeHTML(link.label)+'</a>';
+ renderNotes(c);
  $('#saveCard').setAttribute('aria-pressed',String(saved.has(c.id)));$('#saveCard').textContent=saved.has(c.id)?'取消收藏':'收藏术语';$('#copyState').textContent='';
  $('#detail').scrollTop=0;
 }
+function termLink(id){const c=cards[id-1];return c?'<a href="?term='+id+'">'+escapeHTML(c.name)+'</a>':'';}
+function renderNotes(c){
+ const box=$('#detailNotes');
+ const note=window.ATLAS_NOTES?.[c.id];
+ if(!note){box.hidden=true;box.innerHTML='';return;}
+ const related=(note.related||[]).map(termLink).join('');
+ const compares=(window.TERM_COMPARES||[]).filter(x=>x.a===c.id||x.b===c.id);
+ box.hidden=false;
+ box.innerHTML='<section><h3>一句话原理</h3><p>'+escapeHTML(note.one)+'</p></section>'
+  +'<section><h3>常见误区</h3><p>'+escapeHTML(note.myth)+'</p></section>'
+  +(note.seen?'<section><h3>在哪里见过</h3><p>'+escapeHTML(note.seen)+'</p></section>':'')
+  +(note.snippet?'<section><h3>Three.js 实现要点</h3><pre>'+escapeHTML(note.snippet)+'</pre></section>':'')
+  +'<section><h3>性能代价</h3><p>'+escapeHTML(note.cost)+'</p></section>'
+  +(related?'<section><h3>相关术语</h3><div class="related-list">'+related+'</div></section>':'')
+  +compares.map(x=>'<section><h3>'+escapeHTML(x.title)+'</h3><div class="compare-grid"><div><b>'+escapeHTML(cards[x.a-1].name)+'</b><p>'+escapeHTML(x.left)+'</p></div><div><b>'+escapeHTML(cards[x.b-1].name)+'</b><p>'+escapeHTML(x.right)+'</p></div></div></section>').join('');
+ box.querySelectorAll('a[href^="?term="]').forEach(a=>{a.onclick=e=>{e.preventDefault();openCard(cards[+new URL(a.href,location.href).searchParams.get('term')-1]);};});
+}
+function renderPaths(){
+ const root=$('#paths'), list=$('#pathList');
+ if(!root||!window.LEARN_PATHS)return;
+ root.hidden=false;
+ list.innerHTML=window.LEARN_PATHS.map(p=>'<article class="path-card"><h3>'+escapeHTML(p.title)+'</h3><p>'+escapeHTML(p.blurb)+'</p><ol>'+p.terms.map(id=>'<li>'+termLink(id)+'</li>').join('')+'</ol></article>').join('');
+ list.querySelectorAll('a[href^="?term="]').forEach(a=>{a.onclick=e=>{e.preventDefault();openCard(cards[+new URL(a.href,location.href).searchParams.get('term')-1]);};});
+}
+let enrichPromise=null;
+function loadEnrichment(){
+ if(window.ATLAS_NOTES) return Promise.resolve();
+ if(!enrichPromise) enrichPromise=new Promise((resolve,reject)=>{
+  const s=document.createElement('script');
+  s.src='enrichment.js';
+  s.onload=()=>{renderPaths(); if(!stackMode) filter(); resolve();};
+  s.onerror=reject;
+  document.head.appendChild(s);
+ });
+ return enrichPromise;
+}
 function openCard(c,fromStack=false,random=false,fromHistory=false){
  if(!c)return;
+ if(!window.ATLAS_NOTES){loadEnrichment().then(()=>openCard(c,fromStack,random,fromHistory));return;}
  focusBefore=document.activeElement;dialogFromStack=fromStack;$('#detail').dataset.random=String(random);
  $('#detail').setAttribute('aria-labelledby','detailName');fill(c);if(!$('#detail').open)$('#detail').showModal();$('#close').focus();
  if(!fromHistory){
@@ -191,3 +229,4 @@ $('#imageViewer').addEventListener('keydown',e=>{if(e.target===$('.viewer-stage'
 const openId=Number(new URLSearchParams(location.search).get('term'));
 if(cards[openId-1]) openCard(cards[openId-1], stackMode, true, true);
 else if(!stackMode) writeTerm(null, false);
+if(!stackMode) loadEnrichment();
