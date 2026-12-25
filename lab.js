@@ -74,3 +74,5 @@ $('startLab').onclick=async()=>{
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();renderer.setAnimationLoop(null);$('liveBadge').textContent='GPU 上下文丢失，请刷新重试';});
  }catch(e){console.warn('WebGL lab unavailable:',e);$('labError').textContent='当前浏览器无法启动 WebGL 实验。仍可阅读下方技术路线及 101 张图卡。';$('startLab').disabled=false;$('startLab').textContent='重试';$('sceneCanvas').hidden=true;started=false;}
 };
+
+const deepOpt=new URLSearchParams(location.search).get('opt');if(deepOpt){const el=document.getElementById(deepOpt);(el?.closest('label')||el)?.classList.add('opt-focus');if(location.hash==='#experiment'||deepOpt)document.getElementById('experiment')?.scrollIntoView();}
